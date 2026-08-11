@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Morning Forest Escape</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #87CEEB;
+      font-family: 'Trebuchet MS', 'Comic Sans MS', sans-serif;
+      user-select: none;
+    }
+    #ui {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: #111;
+      text-shadow: 1px 1px 2px rgba(255,255,255,0.9);
+      pointer-events: none;
+    }
+    h1 { margin: 0 0 5px 0; font-size: 24px; color: #1b5e20; text-transform: uppercase; }
+    p { margin: 0; font-size: 16px; font-weight: bold; }
+    
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border: 2px solid #000;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    #instructions {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #111;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 25px 35px;
+      border-radius: 12px;
+      border: 4px solid #2e7d32;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    #prompt {
+      position: absolute;
+      bottom: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #000;
+      background: #ffeb3b;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      border: 2px solid #000;
+      display: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    #game-over {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #d32f2f;
+      font-size: 38px;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+      text-shadow: 2px 2px 4px #fff;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <div id="ui">
+    <h1>☀️ SUNLIT FOREST ESCAPE</h1>
+    <p>Status: <span id="status" style="color: #2e7d32;">On Foot</span></p>
+    <p>Monsters Defeated: <span id="killCount">0</span></p>
+  </div>
+
+  <div id="crosshair"></div>
+  <div id="prompt">Press [E] to Mount Horse 🐎</div>
+
+  <div id="game-over">
+    CAUGHT BY MONSTER!
+    <br><span style="font-size: 18px; color: #111;">Refresh page to play again</span>
+  </div>
+
+  <div id="instructions">
+    <h2 style="color: #2e7d32; margin-top:0;">🌳 ROBLOX FOREST ESCAPE 🌳</h2>
+    <p><b>W, A, S, D</b> - Walk / Ride</p>
+    <p><b>Mouse</b> - Look Around</p>
+    <p><b>Left Click</b> - Shoot Monster</p>
+    <p><b>E Key</b> - Mount / Dismount Horse</p>
+    <br>
+    <p style="color: #1b5e20; font-size: 18px;"><b>CLICK ANYWHERE TO START</b></p>
+  </div>
+
+  <script>
+    // --- SCENE SETUP (Stylized Anime / Roblox Morning Forest) ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x6ec6ff); // Vibrant sky blue
+    scene.fog = new THREE.FogExp2(0xb2ebf2, 0.008); // Soft morning haze
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    // --- LIGHTING ---
+    const ambientLight = new THREE.AmbientLight(0xd7ccc8, 0.9); // Warm ambient light
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff59d, 1.4); // Bright morning sun
+    sunLight.position.set(80, 120, 50);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    scene.add(sunLight);
+
+    // --- TERRAIN / GROUND ---
+    const groundGeo = new THREE.PlaneGeometry(500, 500, 32, 32);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x558b2f
